@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-service
+  namespace: parking-ns
+spec:
+  selector:
+    matchLabels:
+      app: notification-service
+  template:
+    metadata:
+      labels:
+        app: notification-service
+    spec:
+      containers:
+      - name: notification-service
+        image: notification-service:local
+        imagePullPolicy: Never
+        env:
+        # --- BASE DE DATOS ---
+        - name: DB_HOST
+          value: "postgres-service"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_USER       # Usamos ambas opciones por seguridad
+          value: "parkin"
+        - name: DB_USERNAME   # Algunos drivers usan esta
+          value: "parkin"
+        - name: POSTGRES_USER # Y otros esta
+          value: "parkin"
+        - name: DB_PASSWORD
+          value: "qwerty123"
+        - name: DB_NAME
+          value: "db_notifications"
+        
+        # --- RABBITMQ (CORREGIDO) ---
+        # Tu código arma la URL usando estas variables:
+        - name: RABBITMQ_HOST
+          value: "rabbitmq-service"
+        - name: RABBITMQ_PORT
+          value: "5672"
+        - name: RABBITMQ_USERNAME  # <--- AQUÍ ESTABA EL ERROR (antes decía USER)
+          value: "admin"
+        - name: RABBITMQ_PASSWORD
+          value: "admin"
+        
+        # Opcional: Si tu código prioriza la URL completa, definámosla bien también
+        - name: RABBITMQ_URL
+          value: "amqp://admin:admin@rabbitmq-service:5672"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification-service
+  namespace: parking-ns
+spec:
+  selector:
+    app: notification-service
+  ports:
+    - protocol: TCP
+      port: 3001
+      targetPort: 3001

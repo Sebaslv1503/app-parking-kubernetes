@@ -1,0 +1,184 @@
+{
+	"info": {
+		"_postman_id": "flujo-parking-docker-v1",
+		"name": "Flujo Completo Parking (Docker)",
+		"description": "Colección corregida para la arquitectura Docker en puertos 8081, 8082 y 8083.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Crear Persona (Cliente)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"identificacion\": \"1710000001\",\n  \"nombre\": \"Usuario\",\n  \"apellido\": \"Docker\",\n  \"genero\": \"Masculino\",\n  \"fechaNacimiento\": \"1995-05-20\",\n  \"email\": \"docker@test.com\",\n  \"telefono\": \"0991234567\",\n  \"direccion\": \"Contenedor 1\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8082/api/personas/natural",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8082",
+					"path": ["api", "personas", "natural"]
+				}
+			},
+			"event": [{
+				"listen": "test",
+				"script": {
+					"exec": [
+						"var jsonData = pm.response.json();",
+						"if(jsonData.id) { pm.environment.set(\"persona_id\", jsonData.id); }"
+					],
+					"type": "text/javascript"
+				}
+			}]
+		},
+		{
+			"name": "2. Crear Vehículo (Asociado a Persona)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"placa\": \"DOCK-001\",\n  \"marca\": \"Toyota\",\n  \"modelo\": \"Prius\",\n  \"color\": \"Blanco\",\n  \"anioFabricacion\": 2023,\n  \"idPersona\": \"{{persona_id}}\",\n  \"tipoAutomovil\": \"Sedan\",\n  \"marcaAutomovil\": \"Toyota\",\n  \"cilindraje\": 1.8,\n  \"tipoCombustible\": \"Hibrido\",\n  \"numeroPuertas\": 4,\n  \"tipoTransmision\": \"Automatico\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:8082/api/vehiculos/automovil",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8082",
+					"path": ["api", "vehiculos", "automovil"]
+				}
+			}
+		},
+		{
+			"name": "3. Crear Zona",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"Zona Docker\",\n  \"description\": \"Zona creada desde Postman\",\n  \"capacity\": 10,\n  \"type\": \"PUBLIC\",\n  \"isActive\": true\n}"
+				},
+				"url": {
+					"raw": "http://ms-cliente-service:8081/api/zones",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8081",
+					"path": ["api", "zones"]
+				}
+			},
+			"event": [{
+				"listen": "test",
+				"script": {
+					"exec": [
+						"var jsonData = pm.response.json();",
+						"if(jsonData.id) { pm.environment.set(\"zona_id\", jsonData.id); }"
+					],
+					"type": "text/javascript"
+				}
+			}]
+		},
+		{
+			"name": "4. Crear Espacio (En la Zona)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"code\": \"A-01\",\n  \"description\": \"Primer espacio\",\n  \"status\": \"AVAILABLE\",\n  \"priority\": 1,\n  \"idZone\": \"{{zona_id}}\"\n}"
+				},
+				"url": {
+					"raw": "http://ms-cliente-service:8081/api/spaces",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8081",
+					"path": ["api", "spaces"]
+				}
+			}
+		},
+		{
+			"name": "5. Emitir Ticket (GraphQL)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "graphql",
+					"graphql": {
+						"query": "mutation {\n  emitirTicket(\n    personaIdentificacion: \"1710000001\"\n    vehiculoPlaca: \"DOCK-001\"\n  ) {\n    codigoTicket\n    placa\n    fechaEntrada\n    espacioCodigo\n  }\n}",
+						"variables": {}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8083/graphql",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8083",
+					"path": ["graphql"]
+				}
+			}
+		},
+		{
+			"name": "6. Consultar Tickets (GraphQL)",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "graphql",
+					"graphql": {
+						"query": "query {\n  tickets {\n    codigoTicket\n    placa\n    estado\n  }\n}",
+						"variables": {}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8083/graphql",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "8083",
+					"path": ["graphql"]
+				}
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "persona_id",
+			"value": ""
+		},
+		{
+			"key": "zona_id",
+			"value": ""
+		}
+	]
+}

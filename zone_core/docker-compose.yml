@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # --- Tu Microservicio Spring Boot ---
+  parking-service:
+    build: .
+    container_name: parking_service_app
+    restart: always
+    ports:
+      - "8081:8080" # Host:8081 apunta a Container:8080. Si añades otro ms, usa 8082, etc.
+    environment:
+      # Conexión a la DB usando el nombre del servicio 'postgres-parking'
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-parking:5432/db_parkin_zone
+      SPRING_DATASOURCE_USERNAME: parkin
+      SPRING_DATASOURCE_PASSWORD: qwerty123
+      # JPA Settings (opcional pero recomendado)
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      - postgres-parking
+    networks:
+      - microservices_net
+
+  # --- Base de datos PostgreSQL ---
+  postgres-parking:
+    image: postgres:16-alpine
+    container_name: postgres_parking_zone
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: db_parkin_zone
+      POSTGRES_USER: parkin
+      POSTGRES_PASSWORD: qwerty123
+    ports:
+      # IMPORTANTE: Usamos 5434 en tu máquina para no chocar con el 5433 del otro proyecto
+      - "5434:5432"
+    volumes:
+      - postgres_data_parking:/var/lib/postgresql/data
+    networks:
+      - microservices_net
+
+# --- Red Compartida ---
+networks:
+  microservices_net:
+    driver: bridge
+
+volumes:
+  postgres_data_parking:

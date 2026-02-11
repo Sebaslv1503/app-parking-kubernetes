@@ -1,0 +1,24 @@
+
+  spring:
+    datasource:
+      url: jdbc:postgresql://localhost:5432/db_parkin_zone
+      username: postgres
+      password: 1234
+    jpa:
+      hibernate:
+        ddl-auto: update
+      properties:
+        hibernate:
+          dialect: org.hibernate.dialect.PostgreSQLDialect
+          format_sql: true
+      show-sql: true
+    RabbitMQ:
+      host: localhost
+      port: 5672
+      username: admin
+      password: admin
+      connection-timeout: 5000
+
+  server:
+    port: 8080
+

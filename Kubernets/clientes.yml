@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-cliente
+  namespace: parking-ns
+spec:
+  selector:
+    matchLabels:
+      app: ms-cliente
+  template:
+    metadata:
+      labels:
+        app: ms-cliente
+    spec:
+      containers:
+      - name: ms-cliente
+        image: ms-cliente:local
+        imagePullPolicy: Never
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: "jdbc:postgresql://postgres-service:5432/db_parkin_users"
+        - name: SPRING_DATASOURCE_USERNAME
+          value: "parkin"
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: "qwerty123"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-cliente-service
+  namespace: parking-ns
+spec:
+  selector:
+    app: ms-cliente
+  ports:
+    - port: 8081

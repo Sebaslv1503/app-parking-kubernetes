@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticket-graphql
+  namespace: parking-ns
+spec:
+  selector:
+    matchLabels:
+      app: ticket-graphql
+  template:
+    metadata:
+      labels:
+        app: ticket-graphql
+    spec:
+      containers:
+      - name: ticket-graphql
+        image: ticket-graphql:local
+        imagePullPolicy: Never
+        env:
+        - name: DB_HOST
+          value: "postgres-service"
+        - name: DB_NAME
+          value: "db_parkin_tickets"
+        - name: DB_USERNAME
+          value: "parkin"
+        - name: DB_PASSWORD
+          value: "qwerty123"
+
+       
+        - name: USER_SERVICE_URL
+          value: "http://ms-cliente-service:8081/api"
+
+        - name: ZONE_SERVICE_URL
+          value: "http://zone-core-service:8080/api"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ticket-graphql-service
+  namespace: parking-ns
+spec:
+  selector:
+    app: ticket-graphql
+  ports:
+    - port: 4000
